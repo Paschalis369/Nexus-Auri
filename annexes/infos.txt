@@ -1,0 +1,181 @@
+//statement préparée
+$stmt = mysqli_prepare(
+            $con,
+            "SELECT mdp from utilisateur where email = ?"
+        );
+
+        mysqli_stmt_bind_param($stmt, "s", $email_conn);    //associéons la variable à son type (s Stirn, d DOuble, i Integer, b bool...)
+        mysqli_stmt_execute($stmt);                         //executons le stmt
+        $resultat = mysqli_stmt_get_result($stmt);          //prenons le resultat de stmt
+
+        if ($utilisateur = mysqli_fetch_assoc($resultat)) { //transformons une ligne du resultat en tableau associatif mdp - hash (empreinte cryptographique)
+            //ils sont bons
+            if (password_verify($psswrd_conn, $utilisateur['mdp'])) {//verifions le mdp saisi à partir du hash de mdp existants
+                // Identifiants corrects
+            } else {
+                $ouvrir_connexion = true;
+                $error_conn = "Email ou mot de passe incorrect(s).";
+            }
+        } else {
+            //ils ne correspondent à personne
+            $ouvrir_connexion = true;
+            $error_conn = "Email ou mot de passe incorrecte(s).";
+        }
+
+
+--------------------------------------
+$stmt = mysqli_prepare(
+            $con,
+            "SELECT mdp from utilisateur where email = ?"
+        );
+
+        mysqli_stmt_bind_param($stmt, "s", $email_conn);    //associéons la variable à son type (s Stirn, d DOuble, i Integer, b bool...)
+        mysqli_stmt_execute($stmt);                         //executons le stmt
+        $resultat = mysqli_stmt_get_result($stmt);          //prenons le resultat de stmt
+
+        if ($utilisateur = mysqli_fetch_assoc($resultat)) { //transformons une ligne du resultat en tableau associatif mdp - hash (empreinte cryptographique)
+            //ils sont bons
+            if ($psswrd_conn === $utilisateur['mdp']) {
+                // Identifiants corrects
+            } else {
+                $ouvrir_connexion = true;
+                $error_conn = "Mot de passe incorrecte.";
+            }
+        } else {
+            //ils ne correspondent à personne
+            $ouvrir_connexion = true;
+            $error_conn = "Email ou mot de passe incorrecte(s).";
+        }
+
+//methode simple
+$req = mysqli_query( $con, "SELECT*FROM utilisateur WHERE email = '$email_conn' and mdp = '$psswrd_conn'" );
+        if( mysqli_num_rows($req) > 0){
+            //ils sont bons
+        }else{
+            //ils ne correspondent à personne
+            $ouvrir_connexion = true;
+            $error_conn = "Email ou mot de passe incorrecte(s).";
+        }
+
+---------------------------------
+//function
+
+function verifId($con, $email_conn, $psswrd_conn)
+{
+    $stmt = mysqli_prepare(
+        $con,
+        "SELECT mdp FROM utilisateur WHERE email = ?"
+    );
+
+    mysqli_stmt_bind_param($stmt, "s", $email_conn);
+    mysqli_stmt_execute($stmt);
+
+    $resultat = mysqli_stmt_get_result($stmt);
+
+    if ($utilisateur = mysqli_fetch_assoc($resultat)) {
+
+        if (password_verify($psswrd_conn, $utilisateur['mdp'])) {
+
+            return true;
+
+        } else {
+
+            return "password";
+        }
+
+    } else {
+
+        return "email";
+    }
+}
+
+
+function verifId($con, $email_conn, $psswrd_conn)
+{
+    $stmt = mysqli_prepare(
+        $con,
+        "SELECT mdp from utilisateur where email = ?"
+    );
+
+    mysqli_stmt_bind_param($stmt, "s", $email_conn);    //associéons la variable à son type (s Stirn, d DOuble, i Integer, b bool...)
+    mysqli_stmt_execute($stmt);                         //executons le stmt
+    $resultat = mysqli_stmt_get_result($stmt);          //prenons le resultat de stmt
+
+    if ($utilisateur = mysqli_fetch_assoc($resultat)) { //transformons une ligne du resultat en tableau associatif mdp - hash (empreinte cryptographique)
+        //ils sont bons
+        if (password_verify($psswrd_conn, $utilisateur['mdp'])) {//verifions le mdp saisi à partir du hash de mdp existants
+            // Identifiants corrects
+            $_SESSION["email_conn"] = $_POST["email_conn"] ?? null;
+            header('Location: /Mini_tchat/php/minitchat.php');
+        } else {
+            $ouvrir_connexion = true;
+            $error_conn = "Mot de passe incorrect.";
+        }
+    } else {
+        //ils ne correspondent à personne
+        $ouvrir_connexion = true;
+        $error_conn = "Email incorrecte ou inexistante.";
+    }
+}
+
+
+//use function
+if (isset($_POST['btn_con'])) {
+    //Si le formulaire de connexion est envoyé
+    //Se connecter à la base
+    include "php/connexion_bdd.php";
+    //extraire les infos du formulaire
+    extract($_POST);
+    //verifions si les champs sont vides
+    if (
+        isset($email_conn) && isset($psswrd_conn)
+        && $email_conn != ""
+        && $psswrd_conn != ""
+    ) {
+        //verifions si les identifiants sont bons
+        verifId($con, $email_conn, $psswrd_conn);
+
+    } else {
+        //si les champs obligatoires sont vides
+        $error_conn = "Veuillez remplir tous les champs !";
+        $ouvrir_connexion = true;
+    }
+
+---------------------------------
+
+//hash
+$mdp_hash = password_hash(
+$psswrd_regist,
+PASSWORD_DEFAULT
+);
+
+---------------------------
+
+//messages
+
+<div class="messageBox" id="yourTchat">
+    <h2 class="who">Vous</h2>
+    <p class="what">Bonjour, ça va ?</p>
+    <p class="datetime">29-10-2026 23:50:45</p>
+</div>
+<div class="messageBox" id="otherTchat">
+    <p class="who">Latyma Prims</p>
+    <p class="what">ça va bien, et toi ?</p>
+    <p class="datetime">29-10-2026 23:51:15</p>
+</div>
+
+---------------------------
+
+//ajax
+// On actualise automatique le chat en utilisant AJAX
+        var message_box = document.querySelector('.TchatBox__Main');
+        setInterval(function(){
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function(){
+                if(this.readyState == 4 && this.status == 200){
+                    message_box.innerHTML = this.responseText;
+                }
+            };
+            xhttp.open("GET","../php/messages.php" , true); // récupération de la page message
+            xhttp.send()
+        },500) // Actualiser le chat tous les 500 ms
